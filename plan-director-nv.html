@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Desarrollo — Director of New Ventures</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;color:#1a1a2e;padding:20px;min-width:900px}
+.header{background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:28px 32px;border-radius:12px;margin-bottom:20px}
+.header h1{font-size:22px;margin-bottom:6px}
+.header .sub{opacity:.8;font-size:13px}
+.header .person{font-size:15px;margin-top:10px;color:#64b5f6}
+.info-bar{background:#fff3cd;border-left:4px solid #ffc107;padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:20px;font-size:12px;color:#664d03}
+.section-hdr{font-size:17px;font-weight:700;margin:28px 0 10px;display:flex;align-items:center;gap:8px}
+.section-hdr .tag{font-size:10px;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-weight:600}
+
+/* GANTT GRID */
+.gantt-wrapper{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.1);overflow:hidden;margin-bottom:24px}
+.gantt-header{display:grid;grid-template-columns:180px repeat(8,1fr);background:#1a1a2e;color:#fff;font-size:12px;font-weight:600;position:sticky;top:0;z-index:10}
+.gantt-header div{padding:10px 6px;text-align:center;border-right:1px solid rgba(255,255,255,.1)}
+.gantt-header div:first-child{text-align:left;padding-left:14px;background:rgba(0,0,0,.15)}
+.gantt-header .week-dates{font-weight:400;opacity:.6;font-size:10px;display:block}
+.gantt-body{position:relative}
+.gantt-row{display:grid;grid-template-columns:180px repeat(8,1fr);min-height:62px;border-bottom:1px solid #f0f0f0;align-items:center}
+.gantt-row:last-child{border-bottom:none}
+.gantt-label{padding:8px 12px;font-size:12px;font-weight:600;color:#555;background:#fafbfc;border-right:1px solid #f0f0f0;height:100%;display:flex;align-items:center}
+.gantt-track{grid-column:2/span 8;display:grid;grid-template-columns:repeat(8,1fr);padding:6px 4px;position:relative;min-height:54px}
+
+/* BLOCKS */
+.block{border-radius:6px;padding:8px 10px;cursor:grab;font-size:11px;line-height:1.4;position:relative;transition:box-shadow .15s,transform .15s,opacity .3s,filter .3s;z-index:2;user-select:none}
+.block:hover{box-shadow:0 3px 10px rgba(0,0,0,.15);transform:translateY(-1px);z-index:5}
+.block:active{cursor:grabbing;box-shadow:0 5px 15px rgba(0,0,0,.2)}
+.block.dragging{opacity:.35;z-index:1}
+.block .bl-title{font-weight:700;font-size:12px;margin-bottom:2px;padding-right:36px}
+.block .bl-desc{opacity:.85;font-size:10px}
+.block .bl-cost{opacity:.7;font-size:10px;margin-top:3px;font-style:italic}
+.block .drag-hint{position:absolute;top:3px;right:5px;opacity:.4;font-size:11px}
+
+/* TOGGLE SWITCH */
+.toggle-wrap{position:absolute;top:5px;right:22px;z-index:6}
+.toggle-wrap input{display:none}
+.toggle-slider{width:28px;height:16px;background:#ccc;border-radius:8px;display:block;cursor:pointer;position:relative;transition:background .2s}
+.toggle-slider::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;background:#fff;border-radius:50%;transition:transform .2s}
+.toggle-wrap input:checked+.toggle-slider{background:#4caf50}
+.toggle-wrap input:checked+.toggle-slider::after{transform:translateX(12px)}
+.block.disabled{opacity:.35;filter:grayscale(.8)}
+.block.disabled .bl-title,.block.disabled .bl-desc,.block.disabled .bl-cost{text-decoration:line-through}
+
+/* OVERFLOW INDICATOR */
+.overflow-tag{position:absolute;right:4px;bottom:3px;font-size:9px;font-weight:700;opacity:.9;white-space:nowrap}
+
+/* COLOR THEMES */
+.theme-tech{background:linear-gradient(135deg,#e3f2fd,#bbdefb);border:1px solid #90caf9;color:#0d47a1}
+.theme-practice{background:linear-gradient(135deg,#fff3e0,#ffe0b2);border:1px solid #ffcc80;color:#e65100}
+.theme-vision{background:linear-gradient(135deg,#f3e5f5,#e1bee7);border:1px solid #ce93d8;color:#6a1b9a}
+
+/* CRITERIA */
+.criteria-box{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.1);margin-bottom:20px}
+.criteria-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid #f5f5f5;font-size:12px}
+.criteria-item:last-child{border-bottom:none}
+.criteria-item input{margin-top:2px;accent-color:#1565c0}
+.cost-box{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.1);margin-bottom:20px}
+.cost-row{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;border-bottom:1px solid #f5f5f5}
+.cost-row:last-child{border-bottom:none;font-weight:700;font-size:13px}
+.cost-row.off span:first-child{text-decoration:line-through;color:#aaa}
+.cost-row.off span:last-child{text-decoration:line-through;color:#aaa}
+
+/* RESOURCES */
+.resources-section{margin-top:8px;margin-bottom:24px}
+.res-card{background:#fff;border-radius:10px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.1);margin-bottom:10px;border-left:4px solid #1565c0}
+.res-card.off{opacity:.4;border-left-color:#ccc}
+.res-card h3{font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.res-card h3 .res-type{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.res-type.book{background:#f3e5f5;color:#7b1fa2}
+.res-type.course{background:#e3f2fd;color:#1565c0}
+.res-type.practice{background:#fff3e0;color:#e65100}
+.res-card p{font-size:12px;color:#555;line-height:1.6;margin-bottom:6px}
+.res-links{display:flex;flex-wrap:wrap;gap:8px}
+.res-links a{font-size:12px;color:#1565c0;text-decoration:none;padding:4px 10px;border:1px solid #90caf9;border-radius:6px;transition:all .15s;display:inline-flex;align-items:center;gap:4px}
+.res-links a:hover{background:#e3f2fd;border-color:#1565c0}
+
+/* EVENTS TIMELINE */
+.events-section{margin-top:36px;padding-top:24px;border-top:2px solid #e0e0e0}
+.ev-gantt-header{display:grid;grid-template-columns:180px repeat(12,1fr);background:#1a1a2e;color:#fff;font-size:11px;font-weight:600}
+.ev-gantt-header div{padding:8px 4px;text-align:center;border-right:1px solid rgba(255,255,255,.1)}
+.ev-gantt-header div:first-child{text-align:left;padding-left:14px;background:rgba(0,0,0,.15)}
+.ev-gantt-body{position:relative}
+.ev-row{display:grid;grid-template-columns:180px repeat(12,1fr);min-height:48px;border-bottom:1px solid #f0f0f0;align-items:center}
+.ev-label{padding:6px 10px;font-size:11px;font-weight:600;color:#555;background:#fafbfc;border-right:1px solid #f0f0f0;height:100%;display:flex;align-items:center}
+.ev-track{grid-column:2/span 12;display:grid;grid-template-columns:repeat(12,1fr);padding:4px 2px;position:relative;min-height:44px}
+.ev-block{border-radius:5px;padding:5px 7px;font-size:10px;line-height:1.3;cursor:pointer;position:relative;z-index:2;transition:all .15s}
+.ev-block:hover{box-shadow:0 2px 8px rgba(0,0,0,.15);transform:translateY(-1px);z-index:5}
+.ev-block .ev-name{font-weight:700;font-size:10px}
+.ev-block .ev-loc{opacity:.7;font-size:9px}
+.ev-block.top::after{content:'★';position:absolute;top:2px;right:4px;font-size:9px}
+.ev-ai{background:linear-gradient(135deg,#ede7f6,#d1c4e9);border:1px solid #b39ddb;color:#4527a0}
+.ev-innovation{background:linear-gradient(135deg,#e0f7fa,#b2ebf2);border:1px solid #80deea;color:#006064}
+.ev-accounting{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border:1px solid #a5d6a7;color:#1b5e20}
+.ev-latam{background:linear-gradient(135deg,#fff3e0,#ffe0b2);border:1px solid #ffcc80;color:#e65100}
+.ev-product{background:linear-gradient(135deg,#fce4ec,#f8bbd0);border:1px solid #f48fb1;color:#880e4f}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0;font-size:11px}
+.legend-item{display:flex;align-items:center;gap:4px}
+.legend-dot{width:10px;height:10px;border-radius:3px}
+.tooltip{position:fixed;background:#1a1a2e;color:#fff;padding:12px 14px;border-radius:8px;font-size:12px;line-height:1.5;max-width:320px;z-index:100;pointer-events:none;display:none;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+
+@media print{.info-bar{display:none}.block,.ev-block{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Plan de Desarrollo Individual</h1>
+  <div class="sub">Project Quantum — New Ventures — SUMA+ | Mayo 2026</div>
+  <div class="person">Cris Urízar — Director of New Ventures | Reporte: CEO SUMA+</div>
+</div>
+
+<div class="info-bar">
+  <strong>Arrastra los bloques</strong> horizontalmente para mover su inicio a otra semana. Usa el <strong>switch</strong> en cada bloque para activar/desactivar (afecta el costo total). Si un bloque se extiende más allá de S8, verás cuántas semanas extra necesita.
+</div>
+
+<!-- BRECHAS -->
+<div class="section-hdr">Brechas identificadas</div>
+<div style="background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.1);margin-bottom:20px;font-size:12px;line-height:1.7">
+  <strong>1. Tecnologías agénticas:</strong> Base sólida en data science y fullstack, pero no conoce frameworks agénticos (LangGraph, LangChain) ni conceptos clave (orquestación, tool use, memory, guardrails).<br>
+  <strong>2. Visión estratégica de innovación:</strong> Necesita frameworks para estructurar New Ventures más allá de Quantum (portfolio de ventures, modelos de incubación).
+</div>
+
+<!-- GANTT CHART -->
+<div class="section-hdr">Plan de desarrollo <span class="tag">Arrastra para mover · Switch on/off</span></div>
+<div class="gantt-wrapper">
+  <div class="gantt-header">
+    <div>Área</div>
+    <div>S1<span class="week-dates">11-16 may</span></div>
+    <div>S2<span class="week-dates">18-22 may</span></div>
+    <div>S3<span class="week-dates">25-29 may</span></div>
+    <div>S4<span class="week-dates">1-5 jun</span></div>
+    <div>S5<span class="week-dates">8-12 jun</span></div>
+    <div>S6<span class="week-dates">15-19 jun</span></div>
+    <div>S7<span class="week-dates">22-26 jun</span></div>
+    <div>S8<span class="week-dates">29 jun-3 jul</span></div>
+  </div>
+  <div class="gantt-body">
+
+    <!-- Row: Lectura IA -->
+    <div class="gantt-row">
+      <div class="gantt-label">📖 Lectura IA</div>
+      <div class="gantt-track" data-row="0">
+        <div class="block theme-tech" draggable="true" data-duration="2" data-start="0" data-cost="20" data-cost-label="~$20 USD" data-id="mollick" style="grid-column:1/span 2">
+          <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+          <span class="drag-hint">⠿</span>
+          <div class="bl-title">Co-Intelligence (Mollick)</div>
+          <div class="bl-desc">Framework mental: pensar con IA, no solo sobre IA</div>
+          <div class="bl-cost">📖 ~$20 USD</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row: Cursos Hands-on -->
+    <div class="gantt-row">
+      <div class="gantt-label">🎓 Cursos Hands-on</div>
+      <div class="gantt-track" data-row="1">
+        <div class="block theme-tech" draggable="true" data-duration="2" data-start="0" data-cost="0" data-cost-label="Gratuito" data-id="langgraph" style="grid-column:1/span 2">
+          <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+          <span class="drag-hint">⠿</span>
+          <div class="bl-title">AI Agents in LangGraph</div>
+          <div class="bl-desc">DeepLearning.AI ~3h — construir agente desde cero</div>
+          <div class="bl-cost">🎓 Gratuito</div>
+        </div>
+        <div class="block theme-tech" draggable="true" data-duration="3" data-start="2" data-cost="0" data-cost-label="Gratuito" data-id="agentic" style="grid-column:3/span 3">
+          <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+          <span class="drag-hint">⠿</span>
+          <div class="bl-title">Agentic AI (Andrew Ng)</div>
+          <div class="bl-desc">Patrones de diseño: reflexión, tool use, multi-agente</div>
+          <div class="bl-cost">🎓 Gratuito</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row: Práctica en proyecto -->
+    <div class="gantt-row">
+      <div class="gantt-label">🔧 Práctica en proyecto</div>
+      <div class="gantt-track" data-row="2">
+        <div class="block theme-practice" draggable="true" data-duration="3" data-start="2" data-cost="0" data-cost-label="Sin costo" data-id="build" style="grid-column:3/span 3">
+          <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+          <span class="drag-hint">⠿</span>
+          <div class="bl-title">Inmersión en Build</div>
+          <div class="bl-desc">Decisiones de arquitectura, ADRs, prototipos simples</div>
+          <div class="bl-cost">🔧 Sin costo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row: Visión NV -->
+    <div class="gantt-row">
+      <div class="gantt-label">🔭 Visión New Ventures</div>
+      <div class="gantt-track" data-row="3">
+        <div class="block theme-vision" draggable="true" data-duration="3" data-start="5" data-cost="25" data-cost-label="~$25 USD" data-id="explorers" style="grid-column:6/span 3">
+          <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+          <span class="drag-hint">⠿</span>
+          <div class="bl-title">Explorers + Portfolio NV</div>
+          <div class="bl-desc">Framework de innovación sostenible. Draft modelo portfolio para CEO.</div>
+          <div class="bl-cost">📖 ~$25 USD</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- RECURSOS -->
+<div class="section-hdr">Recursos y enlaces <span class="tag">Links directos</span></div>
+<div class="resources-section">
+
+  <div class="res-card" data-res="mollick">
+    <h3>📖 Co-Intelligence (Ethan Mollick) <span class="res-type book">Libro</span></h3>
+    <p>Framework mental para pensar y trabajar con IA. Ideal para líderes que necesitan entender el landscape sin entrar al código. Lectura estimada: 2 semanas.</p>
+    <div class="res-links">
+      <a href="https://www.amazon.com/Co-Intelligence-Living-Working-Ethan-Mollick/dp/059371671X" target="_blank">🛒 Amazon</a>
+      <a href="https://www.mollick.com/" target="_blank">🌐 Sitio del autor</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="langgraph">
+    <h3>🎓 AI Agents in LangGraph <span class="res-type course">Curso online</span></h3>
+    <p>Curso corto de DeepLearning.AI (~3h). Construir un agente desde cero con LangGraph: herramientas, estado, y orquestación básica. Gratuito.</p>
+    <div class="res-links">
+      <a href="https://www.deeplearning.ai/courses/ai-agents-in-langgraph" target="_blank">🎓 DeepLearning.AI</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="agentic">
+    <h3>🎓 AI Agentic Design Patterns <span class="res-type course">Curso online</span></h3>
+    <p>Patrones de diseño agéntico con Andrew Ng: reflexión, tool use, planificación, multi-agente. Fundamento conceptual clave para liderar equipos de IA. Gratuito.</p>
+    <div class="res-links">
+      <a href="https://www.deeplearning.ai/courses/ai-agentic-design-patterns-with-autogen" target="_blank">🎓 DeepLearning.AI</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="build">
+    <h3>🔧 Inmersión en Build <span class="res-type practice">Práctica</span></h3>
+    <p>Participar activamente en decisiones de arquitectura del equipo, revisar ADRs, y construir prototipos simples. Sin costo — es trabajo interno en el proyecto.</p>
+    <div class="res-links">
+      <a href="#" onclick="return false;" style="border-color:#ccc;color:#999;cursor:default">📂 Recurso interno del proyecto</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="explorers">
+    <h3>📖 The Corporate Explorer <span class="res-type book">Libro</span></h3>
+    <p>Andrew Binns, Charles O'Reilly & Michael Tushman. Framework para innovación corporativa sostenible: cómo lanzar ventures dentro de empresas establecidas. Complementar con Zone to Win (Geoffrey Moore).</p>
+    <div class="res-links">
+      <a href="https://www.amazon.com/Corporate-Explorer-Corporations-Entrepreneurs-Innovation/dp/1119838320" target="_blank">🛒 Amazon — Corporate Explorer</a>
+      <a href="https://www.amazon.com/Zone-Win-Organizing-Compete-Disruption/dp/1682302113" target="_blank">🛒 Amazon — Zone to Win</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- CRITERIOS -->
+<div class="section-hdr">Criterios de cierre</div>
+<div class="criteria-box">
+  <div class="criteria-item"><input type="checkbox"> Puede explicar qué es un agente, cómo funciona RAG, y qué significa orquestación en términos propios.</div>
+  <div class="criteria-item"><input type="checkbox"> Ha construido al menos un agente básico con sus propias manos (curso DeepLearning.AI completado).</div>
+  <div class="criteria-item"><input type="checkbox"> Puede evaluar críticamente las decisiones de arquitectura del equipo (ADRs) y aportar perspectiva estratégica.</div>
+  <div class="criteria-item"><input type="checkbox"> Tiene un draft del modelo de portfolio de New Ventures (post-Quantum) listo para presentar al CEO.</div>
+</div>
+
+<!-- INVERSIÓN -->
+<div class="section-hdr">Inversión</div>
+<div class="cost-box" id="cost-box">
+  <div class="cost-row" data-for="mollick"><span>Co-Intelligence (Mollick)</span><span>~$20 USD</span></div>
+  <div class="cost-row" data-for="explorers"><span>Explorers</span><span>~$25 USD</span></div>
+  <div class="cost-row" data-for="langgraph"><span>AI Agents in LangGraph</span><span>Gratuito</span></div>
+  <div class="cost-row" data-for="agentic"><span>Agentic AI (Andrew Ng)</span><span>Gratuito</span></div>
+  <div class="cost-row" data-for="build"><span>Inmersión en Build</span><span>Sin costo</span></div>
+  <div class="cost-row" id="cost-total"><span><strong>Total</strong></span><span id="total-val"><strong>~$45 USD</strong></span></div>
+</div>
+
+<!-- ==================== EVENTOS 2026 ==================== -->
+<div class="events-section">
+  <div class="section-hdr" style="font-size:19px">Eventos y Conferencias 2026 <span class="tag">Timeline anual</span></div>
+  <p style="font-size:12px;color:#666;margin-bottom:8px">Hover sobre cada evento para ver detalle completo. ★ = Top Pick recomendado.</p>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#7c4dff"></div> IA & Agentes</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#00bcd4"></div> Innovación</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4caf50"></div> Accounting</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ff9800"></div> Latam/Fintech</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e91e63"></div> Producto</div>
+  </div>
+
+  <div class="gantt-wrapper">
+    <div class="ev-gantt-header">
+      <div>Categoría</div>
+      <div>Ene</div><div>Feb</div><div>Mar</div><div>Abr</div><div>May</div><div>Jun</div>
+      <div>Jul</div><div>Ago</div><div>Sep</div><div>Oct</div><div>Nov</div><div>Dic</div>
+    </div>
+    <div class="ev-gantt-body">
+
+      <!-- AI & Agentes -->
+      <div class="ev-row">
+        <div class="ev-label" style="font-size:10px">🤖 IA & Agentes</div>
+        <div class="ev-track">
+          <div class="ev-block ev-ai" style="grid-column:4/span 1" data-tip="Google Cloud Next 2026|22-24 abril · Las Vegas, USA|Gemini, Vertex AI, frameworks de agentes cloud-native|$999-2,299 USD">
+            <div class="ev-name">Cloud Next</div><div class="ev-loc">Las Vegas</div>
+          </div>
+          <div class="ev-block ev-ai top" style="grid-column:5/span 1" data-tip="AI Agent Conference 2026|4-5 mayo · NYC, USA|Foco directo en empresas agénticas, ingeniería de agentes IA|~$800-1,500 USD|★ TOP PICK">
+            <div class="ev-name">AI Agent Conf</div><div class="ev-loc">NYC</div>
+          </div>
+          <div class="ev-block ev-ai" style="grid-column:5/span 1;margin-top:28px" data-tip="Anthropic 'Code with Claude'|6 mayo · San Francisco|Workshops hands-on con Claude. Partner potencial.|Gratuito">
+            <div class="ev-name">Code w/ Claude</div><div class="ev-loc">SF · Gratis</div>
+          </div>
+          <div class="ev-block ev-ai" style="grid-column:5/span 1;margin-top:56px" data-tip="Interrupt 2026 (LangChain)|13-14 mayo · San Francisco|Agentes a escala enterprise. Casos: Apple, Coinbase, LinkedIn|~$500-1,000 USD">
+            <div class="ev-name">Interrupt</div><div class="ev-loc">SF · LangChain</div>
+          </div>
+          <div class="ev-block ev-ai" style="grid-column:5/span 1;margin-top:84px" data-tip="Google I/O 2026|19-20 mayo · Mountain View|Anuncios Gemini, dev tools. Livestream gratis.|Gratuito (online)">
+            <div class="ev-name">Google I/O</div><div class="ev-loc">MtView · Gratis</div>
+          </div>
+          <div class="ev-block ev-ai" style="grid-column:6/span 1" data-tip="Microsoft Build 2026|2-3 junio · San Francisco|Copilot, Azure AI, agent frameworks. 2,500 presenciales.|$1,099 / Gratis online">
+            <div class="ev-name">MS Build</div><div class="ev-loc">SF</div>
+          </div>
+          <div class="ev-block ev-ai" style="grid-column:8/span 1" data-tip="Ai4 2026|4-6 agosto · Las Vegas|Conferencia IA aplicada más grande USA. 12,000+. Tracks finanzas y operaciones.|~$1,500-2,500 USD">
+            <div class="ev-name">Ai4</div><div class="ev-loc">Las Vegas</div>
+          </div>
+          <div class="ev-block ev-ai" style="grid-column:9/span 1" data-tip="OpenAI DevDay 2026|29 septiembre · San Francisco|APIs, modelos, agent frameworks. Landscape competitivo IA.|Gratuito (histórico)">
+            <div class="ev-name">OpenAI DevDay</div><div class="ev-loc">SF · Gratis</div>
+          </div>
+          <div class="ev-block ev-ai" style="grid-column:10/span 1" data-tip="AGNTCon + MCPCon|22-23 octubre · San Jose, CA|Ecosistema agentic AI abierto. MCP, interoperabilidad, estándares.|~$500-1,000 USD">
+            <div class="ev-name">AGNTCon</div><div class="ev-loc">San Jose</div>
+          </div>
+          <div class="ev-block ev-ai top" style="grid-column:12/span 1" data-tip="AWS re:Invent 2026|30 nov - 4 dic · Las Vegas|50,000+. AI/ML, Bedrock, agent frameworks. Labs hands-on.|$900-1,600 USD|★ TOP PICK">
+            <div class="ev-name">re:Invent</div><div class="ev-loc">Las Vegas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Innovación -->
+      <div class="ev-row">
+        <div class="ev-label" style="font-size:10px">💡 Innovación & SaaS</div>
+        <div class="ev-track">
+          <div class="ev-block ev-innovation" style="grid-column:3/span 1" data-tip="SXSW 2026|12-18 marzo · Austin, TX|Innovation track: AI, startups, corporate innovation, intrapreneurship.|~$1,400-1,800 USD">
+            <div class="ev-name">SXSW</div><div class="ev-loc">Austin</div>
+          </div>
+          <div class="ev-block ev-innovation" style="grid-column:4/span 1" data-tip="Startup Grind 2026|28-29 abril · Silicon Valley|5,000 asistentes. Fundraising, PMF, AI ventures. VCs B2B AI.|~$500 USD">
+            <div class="ev-name">Startup Grind</div><div class="ev-loc">Silicon Valley</div>
+          </div>
+          <div class="ev-block ev-innovation top" style="grid-column:5/span 1" data-tip="SaaStr AI Annual 2026|12-14 mayo · San Mateo, CA|Evento B2B SaaS + AI más grande. 12,500+ founders. GTM, pricing.|Gratis-$2,199 USD|★ TOP PICK">
+            <div class="ev-name">SaaStr AI</div><div class="ev-loc">San Mateo</div>
+          </div>
+          <div class="ev-block ev-innovation" style="grid-column:5/span 1;margin-top:28px" data-tip="Web Summit Vancouver|11-14 mayo · Vancouver, Canadá|20,000+. Tracks AI, fintech, SaaS, startups.|~$1,000-2,500 USD">
+            <div class="ev-name">Web Summit</div><div class="ev-loc">Vancouver</div>
+          </div>
+          <div class="ev-block ev-innovation" style="grid-column:6/span 1" data-tip="South Summit Madrid 2026|3-5 junio · Madrid, España|Summit global emprendimiento. Corporaciones + startups en mercados hispanohablantes.|~$500-1,500 USD">
+            <div class="ev-name">South Summit</div><div class="ev-loc">Madrid</div>
+          </div>
+          <div class="ev-block ev-innovation" style="grid-column:11/span 1" data-tip="Web Summit Lisbon 2026|9-12 noviembre · Lisboa, Portugal|70,000+. La conferencia tech más grande de Europa. Networking global.|~$800-2,500 USD">
+            <div class="ev-name">Web Summit</div><div class="ev-loc">Lisboa</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accounting -->
+      <div class="ev-row">
+        <div class="ev-label" style="font-size:10px">📊 Accounting Tech</div>
+        <div class="ev-track">
+          <div class="ev-block ev-accounting" style="grid-column:5/span 1" data-tip="Accountex London 2026|13-14 mayo · ExCeL London|16,000+ contadores. 300+ proveedores. IA en contabilidad.|Gratuito">
+            <div class="ev-name">Accountex</div><div class="ev-loc">London · Gratis</div>
+          </div>
+          <div class="ev-block ev-accounting" style="grid-column:7/span 1" data-tip="Xerocon London 2026|8-9 julio · Londres|Flagship de Xero. Cloud accounting, marketplace, herramientas IA.|~$350-500 USD">
+            <div class="ev-name">Xerocon</div><div class="ev-loc">London</div>
+          </div>
+          <div class="ev-block ev-accounting top" style="grid-column:8/span 1" data-tip="Xerocon Denver 2026|19-20 agosto · Denver, CO|Conferencia US de Xero. 30+ speakers. IA, advisory, growth.|~$390-520 USD|★ TOP PICK">
+            <div class="ev-name">Xerocon</div><div class="ev-loc">Denver</div>
+          </div>
+          <div class="ev-block ev-accounting top" style="grid-column:10/span 1" data-tip="Intuit Connect 2026|26-28 octubre · Las Vegas|Flagship Intuit (QuickBooks). IA en workflows contables. Strategy del dominante.|~$500-1,000 USD|★ TOP PICK">
+            <div class="ev-name">Intuit Connect</div><div class="ev-loc">Las Vegas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Latam -->
+      <div class="ev-row">
+        <div class="ev-label" style="font-size:10px">🌎 Latam & Fintech</div>
+        <div class="ev-track">
+          <div class="ev-block ev-latam top" style="grid-column:3/span 1" data-tip="Fintech Americas Miami 2026|24-26 marzo · Miami Beach|Convención banca/fintech más importante de Latam. Tema: 'AI with a Soul'. 1,800+ líderes.|~$1,295-2,195 USD|★ TOP PICK">
+            <div class="ev-name">Fintech Americas</div><div class="ev-loc">Miami</div>
+          </div>
+          <div class="ev-block ev-latam top" style="grid-column:4/span 1" data-tip="eCommerce Day Chile 2026|9 abril · Santiago, Chile|LOCAL — sin viaje. 'Retail, Digital Channels & AI Revolution'. Networking chileno.|Bajo costo|★ TOP PICK">
+            <div class="ev-name">eCommerce Day</div><div class="ev-loc">Santiago 🇨🇱</div>
+          </div>
+          <div class="ev-block ev-latam top" style="grid-column:6/span 1" data-tip="Web Summit Rio 2026|8-11 junio · Rio de Janeiro, Brasil|30,000+. La conferencia tech más grande de Sudamérica. IA, fintech. Cercano a Chile.|~$500-1,500 USD|★ TOP PICK">
+            <div class="ev-name">Web Summit Rio</div><div class="ev-loc">Rio 🇧🇷</div>
+          </div>
+          <div class="ev-block ev-latam" style="grid-column:10/span 1" data-tip="Money20/20 USA 2026|18-21 octubre · Las Vegas|Evento fintech y pagos más grande del mundo. 11,500+.|~$3,000-5,000 USD">
+            <div class="ev-name">Money20/20</div><div class="ev-loc">Las Vegas</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// === TOGGLE on/off ===
+function recalcCosts() {
+  let total = 0;
+  document.querySelectorAll('.block[data-id]').forEach(block => {
+    const id = block.dataset.id;
+    const on = block.querySelector('[data-toggle]').checked;
+    const cost = parseFloat(block.dataset.cost) || 0;
+    const row = document.querySelector(`.cost-row[data-for="${id}"]`);
+    if (row) { row.classList.toggle('off', !on); }
+    if (on) total += cost;
+  });
+  const totalEl = document.getElementById('total-val');
+  totalEl.innerHTML = `<strong>~$${total} USD</strong>`;
+}
+
+function syncResCards() {
+  document.querySelectorAll('.block[data-id]').forEach(block => {
+    const id = block.dataset.id;
+    const on = block.querySelector('[data-toggle]').checked;
+    const card = document.querySelector('.res-card[data-res="' + id + '"]');
+    if (card) card.classList.toggle('off', !on);
+  });
+}
+
+document.querySelectorAll('[data-toggle]').forEach(toggle => {
+  toggle.addEventListener('change', function(e) {
+    e.stopPropagation();
+    const block = this.closest('.block');
+    block.classList.toggle('disabled', !this.checked);
+    block.draggable = this.checked;
+    recalcCosts();
+    syncResCards();
+  });
+  toggle.closest('.toggle-wrap').addEventListener('mousedown', e => e.stopPropagation());
+});
+
+// === DRAG & DROP with overflow support ===
+document.querySelectorAll('.gantt-track').forEach(track => {
+  let dragEl = null;
+  track.addEventListener('dragstart', e => {
+    if (!e.target.classList.contains('block')) return;
+    dragEl = e.target;
+    dragEl.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  track.addEventListener('dragend', () => { if (dragEl) { dragEl.classList.remove('dragging'); dragEl = null; } });
+  track.addEventListener('dragover', e => {
+    e.preventDefault();
+    if (!dragEl) return;
+    const rect = track.getBoundingClientRect();
+    const colW = rect.width / 8;
+    let col = Math.floor((e.clientX - rect.left) / colW);
+    const dur = parseInt(dragEl.dataset.duration) || 1;
+    col = Math.max(0, col); // Allow any start, no upper clamp
+    const end = col + dur;
+    const visibleSpan = Math.min(dur, 8 - col);
+    if (visibleSpan < 1) return; // At least 1 column visible
+    dragEl.style.gridColumn = `${col + 1} / span ${Math.max(visibleSpan, 1)}`;
+    dragEl.dataset.start = col;
+    updateOverflow(dragEl);
+  });
+});
+
+function updateOverflow(block) {
+  // Remove old overflow tag
+  const old = block.querySelector('.overflow-tag');
+  if (old) old.remove();
+  const start = parseInt(block.dataset.start) || 0;
+  const dur = parseInt(block.dataset.duration) || 1;
+  const overflow = (start + dur) - 8;
+  if (overflow > 0) {
+    const tag = document.createElement('div');
+    tag.className = 'overflow-tag';
+    tag.textContent = `… (+${overflow} sem.)`;
+    block.appendChild(tag);
+  }
+}
+
+// Init overflow check on load
+document.querySelectorAll('.block[data-duration]').forEach(updateOverflow);
+
+// === TOOLTIP for events ===
+const tip = document.getElementById('tooltip');
+document.querySelectorAll('.ev-block[data-tip]').forEach(el => {
+  el.addEventListener('mouseenter', e => {
+    const parts = el.dataset.tip.split('|');
+    tip.innerHTML = `<strong>${parts[0]}</strong><br>${parts.slice(1).join('<br>')}`;
+    tip.style.display = 'block';
+  });
+  el.addEventListener('mousemove', e => {
+    tip.style.left = (e.clientX + 12) + 'px';
+    tip.style.top = (e.clientY + 12) + 'px';
+  });
+  el.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+});
+</script>
+</body>
+</html>

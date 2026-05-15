@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Desarrollo — Head of Agentic AI Engineering</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #1a1a2e; padding: 24px; min-width: 900px; }
+  .header { background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%); color: white; padding: 32px; border-radius: 12px; margin-bottom: 24px; }
+  .header h1 { font-size: 24px; margin-bottom: 8px; }
+  .header .subtitle { opacity: 0.8; font-size: 14px; }
+  .header .person { font-size: 16px; margin-top: 12px; color: #a5d6a7; }
+  .info-bar { background: #fff3cd; border-left: 4px solid #ffc107; padding: 10px 14px; border-radius: 0 8px 8px 0; margin-bottom: 24px; font-size: 12px; color: #664d03; }
+  .section-title { font-size: 18px; font-weight: 700; margin: 24px 0 12px; color: #1a1a2e; display: flex; align-items: center; gap: 8px; }
+  .section-title .badge { background: #e8f5e9; color: #2e7d32; font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 600; }
+  .section-title .badge-critical { background: #ffebee; color: #c62828; font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 600; }
+
+  /* Gaps */
+  .gaps { background: white; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 16px; font-size: 13px; line-height: 1.7; }
+  .note-box { background: #e8f5e9; border-left: 4px solid #2e7d32; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 16px; font-size: 13px; color: #1b5e20; }
+
+  /* Legend */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; font-size: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 3px; }
+
+  /* Gantt */
+  .gantt-container { overflow-x: auto; margin-bottom: 24px; }
+  .gantt { display: grid; grid-template-columns: 160px repeat(8, 1fr); gap: 0; min-width: 900px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; }
+  .gantt-header { background: #1b5e20; color: white; font-size: 12px; font-weight: 700; padding: 10px 8px; text-align: center; border-right: 1px solid rgba(255,255,255,0.15); }
+  .gantt-header:first-child { text-align: left; padding-left: 12px; }
+  .gantt-header.critical { background: #b71c1c; }
+  .gantt-lane { background: #f8f9fa; font-size: 12px; font-weight: 600; padding: 0 12px; display: flex; align-items: center; border-bottom: 1px solid #e0e0e0; border-right: 1px solid #e0e0e0; min-height: 64px; color: #333; }
+  .gantt-lane .lane-icon { margin-right: 6px; font-size: 14px; }
+  .gantt-row { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 8px 4px; border-bottom: 1px solid #e0e0e0; min-height: 64px; align-items: center; }
+
+  /* Blocks */
+  .block { border-radius: 6px; padding: 8px 10px; font-size: 11px; font-weight: 600; cursor: grab; transition: box-shadow 0.2s, transform 0.15s, opacity .3s, filter .3s; line-height: 1.4; position: relative; user-select: none; }
+  .block:active { cursor: grabbing; }
+  .block:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.18); transform: translateY(-1px); z-index: 10; }
+  .block.dragging { opacity: 0.4; }
+  .block .block-title { font-weight: 700; font-size: 12px; padding-right: 36px; }
+  .block .block-sub { font-weight: 400; font-size: 10px; opacity: 0.85; margin-top: 2px; }
+  .block .block-cost { font-size: 10px; opacity: 0.7; margin-top: 3px; font-style: italic; }
+  .drag-hint { position: absolute; top: 3px; right: 5px; opacity: .4; font-size: 11px; }
+
+  /* Toggle */
+  .toggle-wrap { position: absolute; top: 5px; right: 22px; z-index: 6; }
+  .toggle-wrap input { display: none; }
+  .toggle-slider { width: 28px; height: 16px; background: #ccc; border-radius: 8px; display: block; cursor: pointer; position: relative; transition: background .2s; }
+  .toggle-slider::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; background: #fff; border-radius: 50%; transition: transform .2s; }
+  .toggle-wrap input:checked + .toggle-slider { background: #4caf50; }
+  .toggle-wrap input:checked + .toggle-slider::after { transform: translateX(12px); }
+  .block.disabled { opacity: .35; filter: grayscale(.8); }
+  .block.disabled .block-title, .block.disabled .block-sub, .block.disabled .block-cost { text-decoration: line-through; }
+
+  /* Overflow */
+  .overflow-tag { position: absolute; right: 4px; bottom: 3px; font-size: 9px; font-weight: 700; opacity: .9; white-space: nowrap; }
+
+  /* Layer colors */
+  .block.p1 { background: linear-gradient(135deg, #1565c0, #0d47a1); color: white; }
+  .block.p2 { background: linear-gradient(135deg, #7b1fa2, #6a1b9a); color: white; }
+  .block.p3 { background: linear-gradient(135deg, #e65100, #bf360c); color: white; }
+  .block.integration { background: linear-gradient(135deg, #c62828, #b71c1c); color: white; }
+  .block.nonneg { box-shadow: 0 0 0 2px #c62828, 0 2px 8px rgba(198,40,40,0.3); }
+
+  /* Criteria */
+  .criteria-list { background: white; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .criteria-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+  .criteria-item:last-child { border-bottom: none; }
+  .criteria-item input[type="checkbox"] { margin-top: 2px; accent-color: #2e7d32; }
+
+  /* Cost */
+  .cost-summary { background: white; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 24px; }
+  .cost-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px solid #f0f0f0; }
+  .cost-row:last-child { border-bottom: none; font-weight: 700; font-size: 14px; }
+  .cost-row.optional { color: #999; font-style: italic; }
+  .cost-row.off span { text-decoration: line-through; color: #aaa; }
+
+  /* Resources */
+  .resources-section { margin-top: 8px; margin-bottom: 24px; }
+  .res-card { background: #fff; border-radius: 10px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 10px; border-left: 4px solid #2e7d32; }
+  .res-card.off { opacity: .4; border-left-color: #ccc; }
+  .res-card h3 { font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .res-card h3 .res-type { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .res-type.p1-tag { background: #e3f2fd; color: #1565c0; }
+  .res-type.p2-tag { background: #f3e5f5; color: #7b1fa2; }
+  .res-type.p3-tag { background: #fff3e0; color: #e65100; }
+  .res-type.project-tag { background: #ffebee; color: #c62828; }
+  .res-type.maven-tag { background: #fce4ec; color: #880e4f; }
+  .res-card p { font-size: 12px; color: #555; line-height: 1.6; margin-bottom: 6px; }
+  .res-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .res-links a { font-size: 12px; color: #2e7d32; text-decoration: none; padding: 4px 10px; border: 1px solid #a5d6a7; border-radius: 6px; transition: all .15s; display: inline-flex; align-items: center; gap: 4px; }
+  .res-links a:hover { background: #e8f5e9; border-color: #2e7d32; }
+
+  @media print { .info-bar { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Plan de Desarrollo Individual</h1>
+  <div class="subtitle">Project Quantum — New Ventures — SUMA+ | Mayo 2026</div>
+  <div class="person">Gino — Head of Agentic AI Engineering | Reporte: Director of New Ventures</div>
+</div>
+
+<div class="info-bar">
+  <strong>Arrastra los bloques</strong> para mover su inicio. Usa el <strong>switch</strong> para activar/desactivar (afecta costo). Si un bloque se extiende más allá de S8, verás cuántas semanas extra necesita. <strong style="color:#c62828">S5 y S8 son no-negociables</strong> (borde rojo).
+</div>
+
+<div class="section-title">Brechas identificadas</div>
+<div class="gaps">
+  <strong>1. Agentes en producción:</strong> Conocimiento técnico sólido pero sin experiencia con agentes desplegados con usuarios reales.<br>
+  <strong>2. Frameworks de orquestación hands-on:</strong> Comprensión conceptual de LangGraph y CrewAI, sin experiencia práctica.<br>
+  <strong>3. RAG en producción:</strong> Comprensión sólida sin "cicatrices de batalla" en implementaciones reales.<br>
+  <strong>4. Observabilidad de agentes:</strong> LangSmith y OpenTelemetry son nuevos en la práctica.
+</div>
+
+<div class="note-box">
+  <strong>Capas paralelas del plan:</strong> P1 = DeepLearning.AI (fundamentos) · P2 = LangChain Academy (frameworks) · P3 = Udemy (producción) · Maven = opcional (world-class)
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#1565c0;"></div> P1: DeepLearning.AI</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#7b1fa2;"></div> P2: LangChain Academy</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e65100;"></div> P3: Udemy</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#c62828;"></div> Integración / Proyecto real</div>
+  <div class="legend-item" style="font-weight:700;color:#c62828;">🔴 = No-negociable</div>
+</div>
+
+<div class="section-title">Plan de desarrollo (8 semanas) <span class="badge">Arrastra · Switch on/off</span> <span class="badge-critical">S5 y S8 no-negociables</span></div>
+<div class="gantt-container">
+  <div class="gantt">
+    <div class="gantt-header">Capa</div>
+    <div class="gantt-header">S1</div>
+    <div class="gantt-header">S2</div>
+    <div class="gantt-header">S3</div>
+    <div class="gantt-header">S4</div>
+    <div class="gantt-header critical">S5 🔴</div>
+    <div class="gantt-header">S6</div>
+    <div class="gantt-header">S7</div>
+    <div class="gantt-header critical">S8 🔴</div>
+
+    <!-- P1: DeepLearning.AI -->
+    <div class="gantt-lane"><span class="lane-icon">🎓</span> P1: DeepLearning.AI</div>
+    <div class="gantt-row" data-lane="p1">
+      <div class="block p1" draggable="true" data-start="0" data-duration="2" data-cost="25" data-cost-label="~$0-50 USD" data-id="dlai-agents" style="grid-column: 1 / span 2;">
+        <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+        <span class="drag-hint">⠿</span>
+        <div class="block-title">AI Agents in LangGraph</div>
+        <div class="block-sub">S1: Módulos 1-3 · S2: Módulos 4-6 + Long-Term Memory</div>
+      </div>
+      <div class="block p1" draggable="true" data-start="2" data-duration="2" data-cost="0" data-cost-label="Incluido" data-id="dlai-rag" style="grid-column: 3 / span 2;">
+        <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+        <span class="drag-hint">⠿</span>
+        <div class="block-title">RAG Completo</div>
+        <div class="block-sub">S3: Módulos 1-3 · S4: Módulos 4-5 + Evaluación</div>
+      </div>
+      <div class="block p1 nonneg" draggable="true" data-start="4" data-duration="1" data-cost="0" data-cost-label="Incluido" data-id="dlai-eval" style="grid-column: 5 / span 1;">
+        <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+        <span class="drag-hint">⠿</span>
+        <div class="block-title">Eval Agents</div>
+        <div class="block-sub">LLM-as-Judge</div>
+      </div>
+    </div>
+
+    <!-- P2: LangChain Academy -->
+    <div class="gantt-lane"><span class="lane-icon">⚡</span> P2: LangChain Academy</div>
+    <div class="gantt-row" data-lane="p2">
+      <div class="block p2" draggable="true" data-start="0" data-duration="1" data-cost="0" data-cost-label="Gratuito" data-id="lc-essentials" style="grid-column: 1 / span 1;">
+        <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+        <span class="drag-hint">⠿</span>
+        <div class="block-title">LangGraph Ess.</div>
+        <div class="block-sub">Primer agente</div>
+      </div>
+      <div class="block p2" draggable="true" data-start="1" data-duration="1" data-cost="0" data-cost-label="Gratuito" data-id="lc-memory" style="grid-column: 2 / span 1;">
+        <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+        <span class="drag-hint">⠿</span>
+        <div class="block-title">Memory</div>
+        <div class="block-sub">Checkpointing, HITL</div>
+      </div>
+      <div class="block p2" draggable="true" data-start="2" data-duration="1" data-cost="0" data-cost-label="Gratuito" data-id="lc-langchain" style="grid-column: 3 / span 1;">
+        <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+        <span class="drag-hint">⠿</span>
+        <div class="block-title">LC Essentials</div>
+        <div class="block-sub">RAG pipelines</div>
+      </div>
+      <div class="block p2 nonneg" draggable="true" data-start="4" data-duration="1" data-cost="0" data-cost-label="Gratuito" data-id="lc-observability" style="grid-column: 5 / span 1;">
+        <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+        <span class="drag-hint">⠿</span>
+        <div class="block-title">Observability</div>
+        <div class="block-sub">LangSmith tracing</div>
+      </div>
+      <div class="block p2" draggable="true" data-start="5" data-duration="1" data-cost="0" data-cost-label="Gratuito" data-id="lc-research" style="grid-column: 6 / span 1;">
+        <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+        <span class="drag-hint">⠿</span>
+        <div class="block-title">Deep Research</div>
+        <div class="block-sub">Multi-agente</div>
+      </div>
+      <div class="block p2" draggable="true" data-start="6" data-duration="1" data-cost="0" data-cost-label="Gratuito" data-id="lc-deep" style="grid-column: 7 / span 1;">
+        <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+        <span class="drag-hint">⠿</span>
+        <div class="block-title">Deep Agents</div>
+        <div class="block-sub">Guardrails, deploy</div>
+      </div>
+    </div>
+
+    <!-- P3: Udemy -->
+    <div class="gantt-lane"><span class="lane-icon">🚀</span> P3: Udemy</div>
+    <div class="gantt-row" data-lane="p3">
+      <div class="block p3" draggable="true" data-start="6" data-duration="1" data-cost="22" data-cost-label="~$15-30 USD" data-id="udemy" style="grid-column: 7 / span 1;">
+        <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+        <span class="drag-hint">⠿</span>
+        <div class="block-title">Production AI Agents</div>
+        <div class="block-sub">Deploy + seguridad en endpoint público</div>
+        <div class="block-cost">🚀 ~$15-30 USD</div>
+      </div>
+    </div>
+
+    <!-- Proyecto real -->
+    <div class="gantt-lane"><span class="lane-icon">🔥</span> Proyecto real</div>
+    <div class="gantt-row" data-lane="integration">
+      <div class="block integration nonneg" draggable="true" data-start="7" data-duration="1" data-cost="150" data-cost-label="~$100-200 USD (API)" data-id="traffic" style="grid-column: 8 / span 1;">
+        <label class="toggle-wrap"><input type="checkbox" checked data-toggle><span class="toggle-slider"></span></label>
+        <span class="drag-hint">⠿</span>
+        <div class="block-title">Tráfico real</div>
+        <div class="block-sub">10+ usuarios · Traces · Modos de falla</div>
+        <div class="block-cost">💳 ~$100-200 USD (API credits)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RECURSOS -->
+<div class="section-title">Recursos y enlaces <span class="badge">Links directos</span></div>
+<div class="resources-section">
+
+  <div class="res-card" data-res="dlai-agents">
+    <h3>🎓 AI Agents in LangGraph <span class="res-type p1-tag">P1: DeepLearning.AI</span></h3>
+    <p>Curso corto (~3h). Módulos 1-3 (S1): fundamentos LangGraph, herramientas, estado. Módulos 4-6 (S2): persistencia, human-in-the-loop, memory stores. Complementar con Long-Term Agentic Memory.</p>
+    <div class="res-links">
+      <a href="https://www.deeplearning.ai/courses/ai-agents-in-langgraph" target="_blank">🎓 AI Agents in LangGraph</a>
+      <a href="https://www.deeplearning.ai/courses/long-term-agentic-memory-with-langgraph" target="_blank">🎓 Long-Term Agentic Memory</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="dlai-rag">
+    <h3>🎓 RAG Completo <span class="res-type p1-tag">P1: DeepLearning.AI</span></h3>
+    <p>S3: RAG fundamentos (módulos 1-3) — pipelines prácticos con documentos contables reales. S4: RAG avanzado (módulos 4-5) — hybrid retrieval, reranking, métricas de retrieval.</p>
+    <div class="res-links">
+      <a href="https://www.deeplearning.ai/courses/building-agentic-rag-with-llamaindex" target="_blank">🎓 Building Agentic RAG</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="dlai-eval">
+    <h3>🎓 Evaluating AI Agents <span class="res-type p1-tag">P1: DeepLearning.AI</span></h3>
+    <p>S5 (no-negociable). LLM-as-a-Judge, datasets de evaluación, métricas de calidad. Sin esto no hay producción segura.</p>
+    <div class="res-links">
+      <a href="https://www.deeplearning.ai/short-courses/evaluating-debugging-generative-ai/" target="_blank">🎓 Evaluating & Debugging GenAI</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="lc-essentials">
+    <h3>⚡ LangGraph Essentials <span class="res-type p2-tag">P2: LangChain Academy</span></h3>
+    <p>S1: Construir primer agente con herramientas y estado. Todos los cursos de LangChain Academy son gratuitos.</p>
+    <div class="res-links">
+      <a href="https://academy.langchain.com/courses/langgraph-essentials-python" target="_blank">⚡ LangGraph Essentials</a>
+      <a href="https://academy.langchain.com/courses/intro-to-langgraph" target="_blank">⚡ Intro to LangGraph (Foundation)</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="lc-memory">
+    <h3>⚡ Memory — Checkpointing & HITL <span class="res-type p2-tag">P2: LangChain Academy</span></h3>
+    <p>S2: Persistencia, checkpointing, human-in-the-loop, memory stores. Cubierto dentro del curso Foundation de LangGraph.</p>
+    <div class="res-links">
+      <a href="https://academy.langchain.com/courses/intro-to-langgraph" target="_blank">⚡ Intro to LangGraph (incluye memoria)</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="lc-langchain">
+    <h3>⚡ LangChain Essentials <span class="res-type p2-tag">P2: LangChain Academy</span></h3>
+    <p>S3: RAG pipelines prácticos. Fundamentos de LangChain para conectar con LangGraph.</p>
+    <div class="res-links">
+      <a href="https://academy.langchain.com/courses/langchain-essentials-python" target="_blank">⚡ LangChain Essentials</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="lc-observability">
+    <h3>⚡ Agent Observability & Evaluations <span class="res-type p2-tag">P2: LangChain Academy</span></h3>
+    <p>S5 (no-negociable). LangSmith tracing, datasets de evaluación. Complemento clave del curso P1 de evaluación.</p>
+    <div class="res-links">
+      <a href="https://academy.langchain.com/courses/intro-to-langsmith" target="_blank">⚡ Intro to Agent Observability</a>
+      <a href="https://docs.smith.langchain.com/" target="_blank">📖 LangSmith Docs</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="lc-research">
+    <h3>⚡ Deep Research with LangGraph <span class="res-type p2-tag">P2: LangChain Academy</span></h3>
+    <p>S6: Patrones de orquestación multi-agente — supervisor pattern, conditional routing, delegación.</p>
+    <div class="res-links">
+      <a href="https://academy.langchain.com/courses/deep-research-with-langgraph" target="_blank">⚡ Deep Research</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="lc-deep">
+    <h3>⚡ Deep Agents <span class="res-type p2-tag">P2: LangChain Academy</span></h3>
+    <p>S7: Guardrails, seguridad, deployment en endpoint público. Preparar para tráfico real.</p>
+    <div class="res-links">
+      <a href="https://academy.langchain.com/courses/deep-agents-with-langgraph" target="_blank">⚡ Deep Agents</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="udemy">
+    <h3>🚀 Production AI Agents <span class="res-type p3-tag">P3: Udemy</span></h3>
+    <p>S7: Deploy + seguridad en endpoint público. Curso práctico para llevar agentes a producción con usuarios reales.</p>
+    <div class="res-links">
+      <a href="https://www.udemy.com/course/production-ai-agents/" target="_blank">🚀 Udemy — Production AI Agents</a>
+    </div>
+  </div>
+
+  <div class="res-card" data-res="traffic">
+    <h3>🔥 Tráfico real — API Credits <span class="res-type project-tag">Proyecto real</span></h3>
+    <p>S8 (no-negociable). Poner agente con 10+ usuarios reales. Revisar traces. Documentar modos de falla. Requiere créditos API de OpenAI y/o Anthropic.</p>
+    <div class="res-links">
+      <a href="https://platform.openai.com/account/billing" target="_blank">💳 OpenAI API Credits</a>
+      <a href="https://console.anthropic.com/" target="_blank">💳 Anthropic Console</a>
+    </div>
+  </div>
+
+  <div class="res-card" style="border-left-color:#880e4f;opacity:.7">
+    <h3>🏆 Maven Bootcamp <span class="res-type maven-tag">Opcional — World-class</span></h3>
+    <p>Bootcamp intensivo para AI engineering avanzado. $1,615 USD. Considerar si se quiere acelerar al máximo.</p>
+    <div class="res-links">
+      <a href="https://maven.com/aimakerspace/ai-eng-bootcamp" target="_blank">🏆 Maven — AI Engineering Bootcamp</a>
+      <a href="https://maven.com/boring-bot/advanced-llm" target="_blank">🏆 Maven — Agent Engineering</a>
+    </div>
+  </div>
+
+</div>
+
+<div class="section-title">Criterios de cierre de brecha</div>
+<div class="criteria-list">
+  <div class="criteria-item"><input type="checkbox"> Agente desplegado en endpoint público con al menos 10 usuarios reales y traces en LangSmith.</div>
+  <div class="criteria-item"><input type="checkbox"> Sistema multi-agente con supervisor pattern, conditional routing, persistencia y human-in-the-loop.</div>
+  <div class="criteria-item"><input type="checkbox"> RAG con hybrid retrieval, reranking y métricas de retrieval medidas.</div>
+  <div class="criteria-item"><input type="checkbox"> LangSmith tracing activo con dataset de evaluación y al menos un evaluator LLM-as-a-Judge.</div>
+</div>
+
+<div class="section-title">Inversión</div>
+<div class="cost-summary" id="cost-box">
+  <div class="cost-row" data-for="dlai-agents"><span>DeepLearning.AI Pro</span><span>~$0-50 USD</span></div>
+  <div class="cost-row" data-for="lc-essentials"><span>LangChain Academy (todo)</span><span>Gratuito</span></div>
+  <div class="cost-row" data-for="udemy"><span>Udemy (Production AI Agents)</span><span>~$15-30 USD</span></div>
+  <div class="cost-row" data-for="traffic"><span>API credits (OpenAI/Anthropic)</span><span>~$100-200 USD</span></div>
+  <div class="cost-row optional" data-for="maven"><span>Maven Bootcamp (opcional)</span><span>$1,615 USD</span></div>
+  <div class="cost-row" id="cost-total-base"><span><strong>Total sin Maven</strong></span><span id="total-base"><strong>~$197 USD</strong></span></div>
+  <div class="cost-row" id="cost-total-maven"><span><strong>Total con Maven</strong></span><span id="total-maven"><strong>~$1,812 USD</strong></span></div>
+</div>
+
+<script>
+(function() {
+  const MAVEN_COST = 1615;
+
+  function recalcCosts() {
+    let total = 0;
+    document.querySelectorAll('.block[data-id]').forEach(block => {
+      const id = block.dataset.id;
+      const on = block.querySelector('[data-toggle]').checked;
+      const cost = parseFloat(block.dataset.cost) || 0;
+      // Mark matching cost rows
+      document.querySelectorAll(`.cost-row[data-for="${id}"]`).forEach(row => {
+        row.classList.toggle('off', !on);
+      });
+      if (on) total += cost;
+    });
+    document.getElementById('total-base').innerHTML = `<strong>~$${total} USD</strong>`;
+    document.getElementById('total-maven').innerHTML = `<strong>~$${total + MAVEN_COST} USD</strong>`;
+  }
+
+  function syncResCards() {
+    document.querySelectorAll('.block[data-id]').forEach(block => {
+      const id = block.dataset.id;
+      const on = block.querySelector('[data-toggle]').checked;
+      const card = document.querySelector('.res-card[data-res="' + id + '"]');
+      if (card) card.classList.toggle('off', !on);
+    });
+  }
+
+  document.querySelectorAll('[data-toggle]').forEach(toggle => {
+    toggle.addEventListener('change', function(e) {
+      e.stopPropagation();
+      const block = this.closest('.block');
+      block.classList.toggle('disabled', !this.checked);
+      block.draggable = this.checked;
+      recalcCosts();
+      syncResCards();
+    });
+    toggle.closest('.toggle-wrap').addEventListener('mousedown', e => e.stopPropagation());
+  });
+
+  // === DRAG with overflow ===
+  document.querySelectorAll('.gantt-row').forEach(row => {
+    let dragEl = null;
+    row.addEventListener('dragstart', e => {
+      if (!e.target.classList.contains('block')) return;
+      dragEl = e.target;
+      dragEl.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    row.addEventListener('dragend', () => { if (dragEl) { dragEl.classList.remove('dragging'); dragEl = null; } });
+    row.addEventListener('dragover', e => {
+      e.preventDefault();
+      if (!dragEl) return;
+      const rect = row.getBoundingClientRect();
+      const colW = rect.width / 8;
+      let col = Math.floor((e.clientX - rect.left) / colW);
+      const dur = parseInt(dragEl.dataset.duration) || 1;
+      col = Math.max(0, col);
+      const visibleSpan = Math.min(dur, 8 - col);
+      if (visibleSpan < 1) return;
+      dragEl.style.gridColumn = `${col + 1} / span ${visibleSpan}`;
+      dragEl.dataset.start = col;
+      updateOverflow(dragEl);
+    });
+  });
+
+  function updateOverflow(block) {
+    const old = block.querySelector('.overflow-tag');
+    if (old) old.remove();
+    const start = parseInt(block.dataset.start) || 0;
+    const dur = parseInt(block.dataset.duration) || 1;
+    const overflow = (start + dur) - 8;
+    if (overflow > 0) {
+      const tag = document.createElement('div');
+      tag.className = 'overflow-tag';
+      tag.textContent = `… (+${overflow} sem. más)`;
+      block.appendChild(tag);
+    }
+  }
+
+  document.querySelectorAll('.block[data-duration]').forEach(updateOverflow);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planes de Desarrollo — Project Quantum</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .container { max-width: 680px; width: 100%; }
+  .header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 40px 36px; border-radius: 16px; margin-bottom: 28px; text-align: center; }
+  .header h1 { font-size: 26px; margin-bottom: 8px; letter-spacing: -0.5px; }
+  .header .subtitle { opacity: 0.7; font-size: 14px; }
+  .header .org { font-size: 13px; margin-top: 12px; color: #90caf9; }
+  .cards { display: flex; flex-direction: column; gap: 14px; }
+  .card { background: white; border-radius: 12px; padding: 24px 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-decoration: none; color: inherit; transition: all 0.2s; border-left: 5px solid #ccc; display: flex; align-items: center; gap: 20px; }
+  .card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.12); transform: translateY(-2px); }
+  .card-icon { font-size: 32px; flex-shrink: 0; width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+  .card-body h2 { font-size: 16px; margin-bottom: 4px; }
+  .card-body p { font-size: 13px; color: #666; line-height: 1.5; }
+  .card-body .tag { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; margin-top: 6px; }
+
+  .card.director { border-left-color: #1a1a2e; }
+  .card.director .card-icon { background: #e8eaf6; }
+  .card.director .tag { background: #e8eaf6; color: #1a1a2e; }
+
+  .card.product { border-left-color: #1565c0; }
+  .card.product .card-icon { background: #e3f2fd; }
+  .card.product .tag { background: #e3f2fd; color: #1565c0; }
+
+  .card.engineering { border-left-color: #2e7d32; }
+  .card.engineering .card-icon { background: #e8f5e9; }
+  .card.engineering .tag { background: #e8f5e9; color: #2e7d32; }
+
+  .footer { text-align: center; margin-top: 28px; font-size: 11px; color: #999; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Planes de Desarrollo Individual</h1>
+    <div class="subtitle">Project Quantum — New Ventures — Mayo 2026</div>
+    <div class="org">SUMA+ | Nubox</div>
+  </div>
+
+  <div class="cards">
+
+    <a href="plan-director-nv.html" class="card director">
+      <div class="card-icon">🔭</div>
+      <div class="card-body">
+        <h2>Director of New Ventures</h2>
+        <p>Tecnologías agénticas, visión estratégica de innovación, eventos y conferencias 2026.</p>
+        <span class="tag">Cris Urízar · 5 bloques + timeline eventos</span>
+      </div>
+    </a>
+
+    <a href="plan-hop-product.html" class="card product">
+      <div class="card-icon">🔍</div>
+      <div class="card-body">
+        <h2>Head of Product, AI Agents</h2>
+        <p>Discovery, BPMN, inglés, mentalidad ágil, liderazgo por influencia.</p>
+        <span class="tag">Wlady · 5 áreas de desarrollo</span>
+      </div>
+    </a>
+
+    <a href="plan-hoe-engineering.html" class="card engineering">
+      <div class="card-icon">⚡</div>
+      <div class="card-body">
+        <h2>Head of Agentic AI Engineering</h2>
+        <p>LangGraph, RAG, observabilidad, multi-agente, deployment, tráfico real.</p>
+        <span class="tag">Gino · 4 capas paralelas · S5 y S8 no-negociables</span>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="footer">
+    Cada plan es interactivo: arrastra bloques, activa/desactiva con toggle, y accede a recursos con links directos.
+  </div>
+
+</div>
+</body>
+</html>
